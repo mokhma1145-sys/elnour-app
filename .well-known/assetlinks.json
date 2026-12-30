@@ -1,10 +1,8 @@
-[
-  {
-    "relation": ["delegate_permission/common.handle_all_urls"],
-    "target": {
-      "namespace": "android_app",
-      "package_name": "io.github.mokhma1145_sys.twa",
-      "sha256_cert_fingerprints": ["29:14:50:94:D7:74:B0:30:2C:ED:48:52:3C:CC:F1:2A:EA:EE:D1:70:67:D4:2C:C7:53:CD:61:91:32:D9:E1:A0"]
-    }
-  }
-]
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.mokhma1145_sys.twa",
+        "sha256_cert_fingerprints": ["C2:32:AA:87:0F:D6:F4:81:DC:9C:A7:AE:6E:77:EF:80:3B:D1:0B:6B:39:ED:C8:05:5B:C8:50:D4:87:A9:67:AE"]
+      }
+    }]
