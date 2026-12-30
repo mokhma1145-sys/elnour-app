@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#062D5B">
+  <meta name="description" content="ELNOUR+ — منصة صناعية متكاملة: ماكينات، أفلام تطريز، صيانة، مصانع، فرص عمل">
+  <title>ELNOUR+ — منصة صناعية متكاملة</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+  <!-- Apple PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ELNOUR">
+  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-192.png">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #062D5B;
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    /* Loading Screen */
+    #loading {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #062D5B 0%, #0756A5 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 9999;
+      transition: opacity 0.4s ease;
+    }
+    #loading.hide {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loading .logo {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 4px;
+      margin-bottom: 8px;
+    }
+    #loading .logo span { color: #FFB900; }
+    #loading .sub {
+      font-size: 14px;
+      opacity: 0.85;
+      margin-bottom: 30px;
+    }
+    #loading .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255,255,255,0.2);
+      border-top-color: #FFB900;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    #loading .hint {
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* App iframe */
+    #app-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      position: absolute;
+      top: 0; left: 0;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    #app-frame.show {
+      opacity: 1;
+    }
+
+    /* Error State */
+    #error-screen {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #062D5B 0%, #0756A5 100%);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      padding: 30px;
+      text-align: center;
+      z-index: 10000;
+    }
+    #error-screen.show {
+      display: flex;
+    }
+    #error-screen .icon { font-size: 60px; margin-bottom: 20px; }
+    #error-screen h2 { font-size: 22px; margin-bottom: 12px; }
+    #error-screen p { font-size: 14px; opacity: 0.85; margin-bottom: 20px; }
+    #error-screen button {
+      padding: 12px 30px;
+      background: #FFB900;
+      color: #062D5B;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen -->
+  <div id="loading">
+    <div class="logo">ELNOUR<span>+</span></div>
+    <div class="sub">منصة صناعية متكاملة</div>
+    <div class="spinner"></div>
+    <div class="hint">جاري التحميل...</div>
+  </div>
+
+  <!-- Error Screen -->
+  <div id="error-screen">
+    <div class="icon">⚠️</div>
+    <h2>تعذر التحميل</h2>
+    <p>تحقق من اتصالك بالإنترنت وحاول مرة أخرى</p>
+    <button onclick="location.reload()">إعادة المحاولة</button>
+  </div>
+
+  <!-- App iframe -->
+  <iframe
+    id="app-frame"
+    src="https://script.google.com/macros/s/AKfycbzFqcAtXD6e_MWwri78sWc5mKWgXzkIEM4UEtUsJnCvToXxRiTbyK4DMAT-mqrdRwQS/exec"
+    allow="geolocation; camera; microphone; autoplay; clipboard-write"
+    allowfullscreen
+    referrerpolicy="no-referrer-when-downgrade">
+  </iframe>
+
+  <script>
+    const loading = document.getElementById('loading');
+    const iframe = document.getElementById('app-frame');
+    const errorScreen = document.getElementById('error-screen');
+
+    let appLoaded = false;
+
+    iframe.addEventListener('load', () => {
+      appLoaded = true;
+      setTimeout(() => {
+        loading.classList.add('hide');
+        iframe.classList.add('show');
+      }, 500);
+    });
+
+    iframe.addEventListener('error', () => {
+      loading.classList.add('hide');
+      errorScreen.classList.add('show');
+    });
+
+    setTimeout(() => {
+      if (!appLoaded) {
+        loading.classList.add('hide');
+        errorScreen.classList.add('show');
+      }
+    }, 15000);
+
+    window.addEventListener('popstate', () => {
+      iframe.contentWindow.history.back();
+    });
+
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+      }
+      lastTouchEnd = now;
+    }, false);
+  </script>
+
+</body>
+</html>
