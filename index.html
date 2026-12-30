@@ -210,6 +210,17 @@
     }
 
     startLoading();
+    // Handle back button - go to home instead of exit
+window.addEventListener('popstate', function(event) {
+  event.preventDefault();
+  if (window.history.state !== 'home') {
+    window.history.pushState('home', null, '/');
+    document.getElementById('app-frame').contentWindow.postMessage({ type: 'GO_HOME' }, '*');
+  }
+});
+
+// Push initial state so first back press doesn't exit
+window.history.pushState('home', null, '/');
 
   </script>
 
