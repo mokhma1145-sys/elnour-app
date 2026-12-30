@@ -1,62 +1,217 @@
+
 <!DOCTYPE html>
 <html dir="rtl" lang="ar">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" content="#062D5B">
+
   <title>ELNOUR+ — منصة صناعية متكاملة</title>
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon-192.png">
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
     html, body {
+      width: 100%;
       height: 100%;
       overflow: hidden;
       background: #062D5B;
       font-family: Arial, sans-serif;
     }
-    #loading {
-      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
-      background: linear-gradient(135deg, #062D5B 0%, #0756A5 100%);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      color: #fff; z-index: 9999;
-    }
-    #loading .logo { font-size: 46px; font-weight: 900; letter-spacing: 4px; }
-    #loading .logo span { color: #FFB900; }
-    #loading .sub { font-size: 14px; opacity: 0.85; margin-top: 8px; }
-    #loading .spinner {
-      width: 50px; height: 50px;
-      border: 5px solid rgba(255,255,255,0.2);
-      border-top-color: #FFB900; border-radius: 50%;
-      animation: spin 0.8s linear infinite; margin-top: 30px;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+
     #app-frame {
-      width: 100%; height: 100%; border: none;
-      position: absolute; top: 0; left: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #fff;
+      z-index: 1;
+    }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #062D5B, #0756A5);
+      color: white;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .logo {
+      font-size: 46px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .logo span {
+      color: #FFB900;
+    }
+
+    .sub {
+      margin-top: 10px;
+      font-size: 14px;
+      opacity: .85;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 5px solid rgba(255,255,255,.2);
+      border-top-color: #FFB900;
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      margin-top: 30px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #loading-message {
+      margin-top: 18px;
+      font-size: 13px;
+      opacity: .85;
+    }
+
+    #retry-box {
+      display: none;
+      margin-top: 25px;
+    }
+
+    button {
+      background: #FFB900;
+      color: #062D5B;
+      border: none;
+      border-radius: 9px;
+      padding: 12px 28px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #ffd15a;
+    }
+
+    .hidden {
+      display: none !important;
     }
   </style>
 </head>
+
 <body>
 
+  <!-- شاشة التحميل -->
   <div id="loading">
-    <div class="logo">ELNOUR<span>+</span></div>
-    <div class="sub">منصة صناعية متكاملة</div>
-    <div class="spinner"></div>
+
+    <div class="logo">
+      ELNOUR<span>+</span>
+    </div>
+
+    <div class="sub">
+      منصة صناعية متكاملة
+    </div>
+
+    <div class="spinner" id="spinner"></div>
+
+    <div id="loading-message">
+      جاري الاتصال بالنظام...
+    </div>
+
+    <div id="retry-box">
+      <p style="margin-bottom:15px">
+        تأخر تحميل النظام. تحقق من اتصال الإنترنت وحاول مرة أخرى.
+      </p>
+
+      <button onclick="reloadApp()">
+        إعادة المحاولة
+      </button>
+    </div>
+
   </div>
 
-  <!-- ⚠️ هذا الرابط لازم يكون رابط Web App الفعلي من Apps Script -->
-  <iframe id="app-frame"
-    src="https://script.google.com/macros/s/AKfycbzFqcAtXD6e_MWwri78sWc5mKWgXzkIEM4UEtUsJnCvToXxRiTbyK4DMAT-mqrdRwQS/exec"
+  <!-- التطبيق الرئيسي -->
+  <iframe
+    id="app-frame"
+    title="ELNOUR+"
+    src="https://script.google.com/macros/s/AKfycbzFqcAtXD6e_MWwri78sWc5mKWgXzklEM4UEtUsJnCvToXxRiTbyK4DMAT-mqrdRwQS/exec"
     allow="geolocation; camera; microphone"
-    onload="document.getElementById('loading').style.display='none'">
+    referrerpolicy="strict-origin-when-cross-origin">
   </iframe>
 
   <script>
-    setTimeout(() => {
-      document.getElementById('loading').style.display = 'none';
-    }, 15000);
+
+    const frame = document.getElementById("app-frame");
+    const loading = document.getElementById("loading");
+    const spinner = document.getElementById("spinner");
+    const message = document.getElementById("loading-message");
+    const retryBox = document.getElementById("retry-box");
+
+    let loadTimer;
+
+    function startLoading() {
+
+      loading.classList.remove("hidden");
+
+      spinner.style.display = "block";
+      message.style.display = "block";
+      retryBox.style.display = "none";
+
+      message.textContent = "جاري الاتصال بنظام ELNOUR+...";
+
+      clearTimeout(loadTimer);
+
+      loadTimer = setTimeout(() => {
+
+        spinner.style.display = "none";
+
+        message.textContent =
+          "استغرق الاتصال وقتاً أطول من المعتاد.";
+
+        retryBox.style.display = "block";
+
+      }, 25000);
+    }
+
+    frame.addEventListener("load", function() {
+
+      clearTimeout(loadTimer);
+
+      // تحميل iframe لا يضمن نجاح تحميل التطبيق الداخلي،
+      // لذلك ننتظر قليلاً قبل إخفاء شاشة البداية.
+
+      setTimeout(() => {
+        loading.classList.add("hidden");
+      }, 1200);
+
+    });
+
+    function reloadApp() {
+
+      startLoading();
+
+      frame.src =
+        "https://script.google.com/macros/s/AKfycbzFqcAtXD6e_MWwri78sWc5mKWgXzklEM4UEtUsJnCvToXxRiTbyK4DMAT-mqrdRwQS/exec?refresh="
+        + Date.now();
+
+    }
+
+    startLoading();
+
   </script>
+
 </body>
 </html>
